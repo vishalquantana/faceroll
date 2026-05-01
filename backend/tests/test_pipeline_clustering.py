@@ -3,19 +3,28 @@ import numpy as np
 from app.pipeline.clustering import cluster_faces
 
 
-def test_identical_embeddings_cluster_together():
-    """Faces with identical embeddings should share the same cluster label (>= 0)."""
-    embedding = [1.0, 0.0, 0.0, 0.0]
-    face_ids = [1, 2, 3, 4]
-    embeddings = [embedding] * 4
+def test_distinct_groups_cluster_separately():
+    """Faces from two distinct groups should receive different cluster labels."""
+    rng = np.random.default_rng(0)
+    # Group A: embeddings near [1, 0, 0, 0]
+    group_a = [rng.normal([1, 0, 0, 0], 0.01) for _ in range(5)]
+    # Group B: embeddings near [0, 1, 0, 0]
+    group_b = [rng.normal([0, 1, 0, 0], 0.01) for _ in range(5)]
+
+    face_ids = list(range(10))
+    embeddings = group_a + group_b
 
     result = cluster_faces(face_ids, embeddings, min_cluster_size=2)
 
-    assert set(result.keys()) == {1, 2, 3, 4}
-    labels = list(result.values())
-    # All should be in the same cluster (same label, not -1 noise)
-    assert len(set(labels)) == 1, f"Expected 1 cluster, got labels: {labels}"
-    assert labels[0] >= 0, f"Expected cluster label >= 0, got {labels[0]}"
+    assert set(result.keys()) == set(range(10))
+    labels_a = [result[i] for i in range(5)]
+    labels_b = [result[i] for i in range(5, 10)]
+
+    # Each group should share the same label internally
+    assert len(set(labels_a)) == 1, f"Group A labels should match: {labels_a}"
+    assert len(set(labels_b)) == 1, f"Group B labels should match: {labels_b}"
+    # The two groups should have different labels
+    assert labels_a[0] != labels_b[0], "Groups A and B should be in different clusters"
 
 
 def test_single_face_returns_noise():

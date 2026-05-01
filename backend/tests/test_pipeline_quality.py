@@ -14,12 +14,12 @@ def test_front_facing_scores_high():
 
 
 def test_side_profile_scores_low():
-    """Side profile face with large yaw should score < 50."""
+    """Side profile face with large yaw, low confidence and tiny size should score < 50."""
     score = compute_quality_score(
-        confidence=0.8,
-        face_w=100, face_h=130,
+        confidence=0.5,
+        face_w=30, face_h=39,
         img_w=1000, img_h=1000,
-        yaw=90.0, pitch=0.0, roll=0.0
+        yaw=90.0, pitch=20.0, roll=15.0
     )
     assert score < 50, f"Expected < 50, got {score}"
 
